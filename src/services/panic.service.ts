@@ -64,7 +64,7 @@ export function subscribeToPanic(
     .on(
       "postgres_changes",
       {
-        event: "INSERT",
+        event: "*",
         schema: "public",
         table: "panic_alerts",
         filter: `session_id=eq.${sessionId}`,
