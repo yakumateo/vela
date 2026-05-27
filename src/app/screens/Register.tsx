@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Plus, User, Mail, Lock, Phone, X } from "lucide-react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { signUp } from "../../services/auth.service";
@@ -16,6 +16,7 @@ interface TempContact {
 
 export function Register() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -53,7 +54,7 @@ export function Register() {
         await Promise.all(contacts.map((c) => addEmergencyContact(user.id, c)));
       }
       toast.success("¡Cuenta creada! Revisa tu correo para verificar.");
-      navigate("/home");
+      navigate({ pathname: "/home", search: location.search });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error al registrarse";
       toast.error(msg);

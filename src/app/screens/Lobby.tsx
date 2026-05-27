@@ -25,7 +25,7 @@ export function Lobby() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
-  const { setActiveSession, refreshSessions } = useSession();
+  const { setActiveSession, refreshSessions, removeUserSession } = useSession();
   const [sessionData, setSessionData] = useState<Session | null>(null);
   const [localMembers, setLocalMembers] = useState<SessionMemberWithProfile[]>([]);
   const [activating, setActivating] = useState(false);
@@ -119,7 +119,8 @@ export function Lobby() {
     setProcessingOptions(true);
     try {
       await leaveSession(sessionId, user.id);
-      await refreshSessions();
+      setActiveSession(null);
+      removeUserSession(sessionId);
       toast.success("Has salido del lobby");
       navigate("/home");
     } catch (e: any) {
@@ -133,7 +134,8 @@ export function Lobby() {
     setProcessingOptions(true);
     try {
       await endSession(sessionId);
-      await refreshSessions();
+      setActiveSession(null);
+      removeUserSession(sessionId);
       toast.success("Salida cancelada");
       navigate("/home");
     } catch (e: any) {

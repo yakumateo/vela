@@ -101,7 +101,7 @@ function getRadarPosition(
 export function Radar() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { setActiveSession, refreshSessions } = useSession();
+  const { setActiveSession, refreshSessions, removeUserSession } = useSession();
   const { user } = useAuth();
 
   const sessionId = searchParams.get("sid") || "";
@@ -189,7 +189,8 @@ export function Radar() {
     setProcessingOptions(true);
     try {
       await leaveSession(sessionId, user.id);
-      await refreshSessions();
+      setActiveSession(null);
+      removeUserSession(sessionId);
       toast.success("Has salido de la salida");
       navigate("/home");
     } catch (e: any) {
@@ -203,7 +204,8 @@ export function Radar() {
     setProcessingOptions(true);
     try {
       await endSession(sessionId);
-      await refreshSessions();
+      setActiveSession(null);
+      removeUserSession(sessionId);
       toast.success("Salida finalizada");
       navigate("/home");
     } catch (e: any) {

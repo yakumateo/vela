@@ -1,12 +1,13 @@
-import { Users, QrCode, Plus, ChevronRight, Clock, MapPin, Flame } from "lucide-react";
-import { useNavigate } from "react-router";
+import { Users, QrCode, Plus, ChevronRight, Clock, MapPin, Flame, Camera } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router";
 import { Button } from "../components/ui/button";
 import { Header } from "../components/Header";
 import { motion } from "motion/react";
 import { AddressAutocomplete } from "../components/AddressAutocomplete";
+import { QRScannerModal } from "../components/QRScannerModal";
 import { useAuth } from "../context/AuthContext";
 import { useSession } from "../context/SessionContext";
-import { createSession } from "../../services/session.service";
+import { createSession, joinSessionByCode } from "../../services/session.service";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
 import { formatDistanceToNow } from "date-fns";
@@ -22,10 +23,12 @@ const STATUS_CONFIG: Record<string, { color: string; label: string; glow: string
 
 export function Home() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user, profile } = useAuth();
   const { userSessions, refreshSessions } = useSession();
   const [loading, setLoading] = useState(false);
   const [showJoin, setShowJoin] = useState(false);
+  const [showScanner, setShowScanner] = useState(false);
   const [joinCode, setJoinCode] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [sessionName, setSessionName] = useState("");
@@ -55,22 +58,31 @@ export function Home() {
     }
   };
 
-  const handleJoin = async () => {
-    if (!user || !joinCode.trim()) return;
+  const handleJoin = async (codeToJoin?: string) => {
+    const code = typeof codeToJoin === "string" ? codeToJoin : joinCode;
+    if (!user || !code.trim()) return;
     setLoading(true);
     try {
-      const { joinSessionByCode } = await import("../../services/session.service");
-      const session = await joinSessionByCode(joinCode.trim(), user.id);
+      const session = await joinSessionByCode(code.trim(), user.id);
       await refreshSessions();
       setShowJoin(false);
       setJoinCode("");
+      setSearchParams(new URLSearchParams());
       navigate(`/lobby?sid=${session.id}`);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Código inválido");
+      setSearchParams(new URLSearchParams());
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const joinParam = searchParams.get("join");
+    if (joinParam && user) {
+      handleJoin(joinParam);
+    }
+  }, [searchParams, user]);
 
   const handleOpenSession = (sessionId: string, status: string) => {
     if (status === "lobby") {
@@ -276,17 +288,26 @@ export function Home() {
                 animate={{ opacity: 1, height: "auto" }}
                 className="flex gap-2"
               >
-                <input
-                  type="text"
-                  maxLength={6}
-                  placeholder="Ej: AB12CD"
-                  value={joinCode}
-                  onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                  className="flex-1 h-[52px] bg-[#1E1E2A] rounded-xl text-[#F0F0F5] px-5 text-[18px] font-mono tracking-widest outline-none border-2 border-[#2A2A38] focus:border-[#39FF6E] transition-all placeholder:text-[#8888AA]"
-                />
+                <div className="relative flex-1">
+                  <input
+                    type="text"
+                    maxLength={6}
+                    placeholder="Ej: AB12CD"
+                    value={joinCode}
+                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                    className="w-full h-[52px] bg-[#1E1E2A] rounded-xl text-[#F0F0F5] pl-5 pr-12 text-[18px] font-mono tracking-widest outline-none border-2 border-[#2A2A38] focus:border-[#39FF6E] transition-all placeholder:text-[#8888AA]"
+                  />
+                  <button 
+                    type="button"
+                    onClick={() => setShowScanner(true)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center bg-[#2A2A38] hover:bg-[#3A3A48] text-[#8888AA] hover:text-[#39FF6E] transition-colors rounded-lg z-10 cursor-pointer"
+                  >
+                    <Camera size={18} />
+                  </button>
+                </div>
                 <Button
                   variant="primary"
-                  onClick={handleJoin}
+                  onClick={() => handleJoin()}
                   disabled={loading || joinCode.length < 4}
                   className="h-[52px] px-6 rounded-xl w-auto disabled:opacity-60"
                 >
@@ -305,6 +326,16 @@ export function Home() {
           </motion.div>
         </motion.div>
       </div>
+
+      <QRScannerModal 
+        isOpen={showScanner} 
+        onClose={() => setShowScanner(false)} 
+        onScan={(code) => {
+          setShowScanner(false);
+          setJoinCode(code.toUpperCase());
+          handleJoin(code.toUpperCase());
+        }}
+      />
     </div>
   );
 }

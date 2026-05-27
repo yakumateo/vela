@@ -17,8 +17,9 @@ import type { ReactNode } from "react";
 /** Redirect logged-in users away from splash/login/register */
 function PublicRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return null;
-  if (user) return <Navigate to="/home" replace />;
+  if (user) return <Navigate to={{ pathname: "/home", search: location.search }} replace />;
   return <>{children}</>;
 }
 
