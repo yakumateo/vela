@@ -38,6 +38,8 @@ interface SessionContextValue {
   refreshSessions: () => Promise<void>;
   /** Set which session is being viewed */
   setActiveSession: (s: Session | null) => void;
+  /** Optimizador local para quitar una sesión de la lista al instante */
+  removeUserSession: (sessionId: string) => void;
   /** Update members externally (from Lobby/Radar subscriptions) */
   setMembers: (m: SessionMemberWithProfile[]) => void;
   /** Refresh members of active session */
@@ -110,6 +112,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const setActiveSession = useCallback((s: Session | null) => {
     setActiveSessionState(s);
     if (!s) setMembers([]);
+  }, []);
+
+  const removeUserSession = useCallback((id: string) => {
+    setUserSessions((prev) => prev.filter((u) => u.session.id !== id));
   }, []);
 
   // Bootstrap: load sessions on user change
@@ -228,6 +234,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         loading,
         refreshSessions,
         setActiveSession,
+        removeUserSession,
         setMembers,
         refreshMembers,
         // Legacy compat

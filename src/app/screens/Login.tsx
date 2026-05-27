@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Flame, ArrowRight, Mail, Lock } from "lucide-react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { motion } from "motion/react";
@@ -9,6 +9,7 @@ import { toast } from "sonner";
 
 export function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -22,7 +23,7 @@ export function Login() {
     setLoading(true);
     try {
       await signIn(email, password);
-      navigate("/home");
+      navigate({ pathname: "/home", search: location.search });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Error al ingresar";
       if (msg.includes("Invalid login")) {
@@ -38,10 +39,10 @@ export function Login() {
   const containerVariants = {
     hidden: { opacity: 0 },
     show: { opacity: 1, transition: { staggerChildren: 0.1, delayChildren: 0.1 } },
-  };
+  } as const;
   const itemVariants = {
     hidden: { opacity: 0, y: 15 },
-    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } },
+    show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } },
   };
 
   return (

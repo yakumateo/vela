@@ -60,11 +60,6 @@ export function BottomNav() {
                 className={active ? "text-[#39FF6E]" : "text-[#8888AA]"}
                 strokeWidth={active ? 2.5 : 2}
               />
-              {active && (
-                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2
-                                 w-1 h-1 rounded-full bg-[#39FF6E]
-                                 shadow-[0_0_6px_#39FF6E]" />
-              )}
             </div>
             <span
               className={`text-[10px] font-semibold tracking-wide

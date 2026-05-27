@@ -55,6 +55,7 @@ export function Profile() {
   const [newDestinationLng, setNewDestinationLng] = useState<number | null>(null);
   const [savingDestination, setSavingDestination] = useState(false);
   const [locatingDestination, setLocatingDestination] = useState(false);
+  const [showAllHistory, setShowAllHistory] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -376,28 +377,46 @@ export function Profile() {
             ) : history.length === 0 ? (
               <p className="text-[#8888AA] text-center text-[14px] py-4">Sin historial aún</p>
             ) : (
-              history.map((h) => {
-                const date = h.ended_at ? new Date(h.ended_at) : null;
-                const day = date?.getDate().toString() || "—";
-                const month = date?.toLocaleString("es-PE", { month: "short" }) || "";
-                return (
-                  <div key={h.id} className="flex items-center justify-between p-4 rounded-xl hover:bg-[#1E1E2A] transition-colors cursor-pointer group">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-[#1E1E2A] rounded-xl flex flex-col items-center justify-center border border-[#2A2A38]/50 shadow-inner group-hover:border-[#39FF6E]/30 transition-colors">
-                        <span className="text-[16px] font-bold text-[#F0F0F5] leading-none">{day}</span>
-                        <span className="text-[10px] text-[#8888AA] uppercase tracking-wider mt-0.5">{month}</span>
+              <>
+                {(showAllHistory ? history : history.slice(0, 5)).map((h) => {
+                  const date = h.ended_at ? new Date(h.ended_at) : null;
+                  const day = date?.getDate().toString() || "—";
+                  const month = date?.toLocaleString("es-PE", { month: "short" }) || "";
+                  return (
+                    <div key={h.id} className="flex items-center justify-between p-4 rounded-xl hover:bg-[#1E1E2A] transition-colors cursor-pointer group">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-[#1E1E2A] rounded-xl flex flex-col items-center justify-center border border-[#2A2A38]/50 shadow-inner group-hover:border-[#39FF6E]/30 transition-colors">
+                          <span className="text-[16px] font-bold text-[#F0F0F5] leading-none">{day}</span>
+                          <span className="text-[10px] text-[#8888AA] uppercase tracking-wider mt-0.5">{month}</span>
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="font-bold text-[16px] text-[#F0F0F5] group-hover:text-[#39FF6E] transition-colors">
+                            {h.venue || h.name}
+                          </span>
+                          <span className="text-[13px] text-[#8888AA] font-mono mt-0.5">{formatDuration(h.duration_minutes)}</span>
+                        </div>
                       </div>
-                      <div className="flex flex-col">
-                        <span className="font-bold text-[16px] text-[#F0F0F5] group-hover:text-[#39FF6E] transition-colors">
-                          {h.venue || h.name}
-                        </span>
-                        <span className="text-[13px] text-[#8888AA] font-mono mt-0.5">{formatDuration(h.duration_minutes)}</span>
-                      </div>
+                      <ChevronRight size={20} className="text-[#2A2A38] group-hover:text-[#F0F0F5] transition-colors" />
                     </div>
-                    <ChevronRight size={20} className="text-[#2A2A38] group-hover:text-[#F0F0F5] transition-colors" />
-                  </div>
-                );
-              })
+                  );
+                })}
+                {history.length > 5 && !showAllHistory && (
+                  <button 
+                    onClick={() => setShowAllHistory(true)}
+                    className="w-full py-3 mt-2 text-[13px] font-bold text-[#8888AA] hover:text-[#F0F0F5] transition-colors hover:bg-[#1E1E2A] rounded-xl"
+                  >
+                    Ver todas
+                  </button>
+                )}
+                {history.length > 5 && showAllHistory && (
+                  <button 
+                    onClick={() => setShowAllHistory(false)}
+                    className="w-full py-3 mt-2 text-[13px] font-bold text-[#8888AA] hover:text-[#F0F0F5] transition-colors hover:bg-[#1E1E2A] rounded-xl"
+                  >
+                    Ver menos
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>
