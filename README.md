@@ -1,4 +1,20 @@
-# 🕯️ Vela — Setup Guide
+# Vela
+
+App para cuidarse en grupo durante una salida nocturna. Alguien crea la salida, el resto se une con un código o un QR, y todos
+pueden ver cómo va el grupo hasta llegar a casa. Proyecto individual del curso de Design Thinking en la UPC (2026).
+
+**Demo:** [vela-jade.vercel.app](https://vela-jade.vercel.app)
+
+- **Salidas en grupo** con código de 6 caracteres o QR.
+- **Radar** con la ubicación aproximada de los integrantes.
+- **Modo Baño/Barra**, un temporizador que avisa al grupo.
+- **Alerta de pánico** y contactos de emergencia.
+- **Salida segura**, para compartir placa, aplicativo y hora estimada de llegada del taxi.
+- **Bot de WhatsApp** para el regreso a casa. Es un prototipo sobre el sandbox de Twilio y guarda su estado en memoria.
+
+**Stack:** React · TypeScript · Vite · Tailwind CSS · Supabase · PWA · Node.js y Twilio en el bot
+
+---
 
 ## Estructura del proyecto
 ```
@@ -25,8 +41,9 @@ vela/
 
 ---
 
-## 1. Correr la app (ya lo tienes)
+## 1. Correr la app
 ```bash
+npm install
 npm run dev
 # Abre http://localhost:5173
 ```
@@ -91,14 +108,6 @@ vercel
 # Sigue las instrucciones — te da URL pública gratis
 ```
 
----
+## Autor
 
-## Roadmap
-- [x] PWA instalable en iPhone
-- [x] Dark mode + tema Vela
-- [x] Bot WhatsApp con flujo de retorno
-- [ ] Auth real (Supabase)
-- [ ] Datos reales (reemplazar data estática)
-- [ ] Geolocalización real en Radar
-- [ ] Notificaciones push reales
-- [ ] Deploy bot en Railway (free tier)
+[Yaku Mateo Guzmán](https://github.com/yakumateo)
